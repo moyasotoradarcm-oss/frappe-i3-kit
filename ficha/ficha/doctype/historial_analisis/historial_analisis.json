@@ -1,0 +1,73 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-25 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "ficha",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Ficha",
+   "options": "Ficha Cliente",
+   "reqd": 1
+  },
+  {
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Version",
+   "read_only": 1
+  },
+  {
+   "fieldname": "modelo",
+   "fieldtype": "Data",
+   "label": "Modelo",
+   "read_only": 1
+  },
+  {
+   "fieldname": "analisis",
+   "fieldtype": "Text",
+   "label": "Analisis",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tokens",
+   "fieldtype": "Int",
+   "label": "Tokens",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fecha",
+   "fieldtype": "Datetime",
+   "label": "Fecha",
+   "read_only": 1
+  }
+ ],
+ "has_webhook": 0,
+ "hide_header": 0,
+ "hide_toolbar": 0,
+ "index": "[{\"fieldname\":\"ficha\"},{\"fieldname\":\"version\"}]",
+ "istable": 0,
+ "links": [],
+ "modified": "2026-12-25 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Ficha",
+ "name": "Historial Analisis",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "delete": 1,
+   "read": 1,
+   "role": "Admin Comercial"
+  },
+  {
+   "read": 1,
+   "role": "Ventas"
+  }
+ ],
+ "sort_field": "fecha",
+ "sort_index": "desc",
+ "states": []
+}

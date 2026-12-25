@@ -1,0 +1,18 @@
+# .env nunca se commitea (contiene DB_ROOT_PASSWORD / DB_PASSWORD).
+# backup.sh corre `git add -A` a diario: este archivo evita filtrar secretos al repo/GitHub.
+.env
+*.env.local
+
+# Respaldos y logs locales (viven en /microsd/frappe/backups, no en el repo).
+*.sql.gz
+*.frappe.tar.gz
+*.tgz
+backup.log
+
+# Artefactos de build / cache de la app custom.
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Estado del harness (no es un artefacto del despliegue).
+.claude/

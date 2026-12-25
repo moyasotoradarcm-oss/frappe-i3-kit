@@ -1,0 +1,117 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-25 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "ficha",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Ficha Cliente",
+   "options": "Ficha Cliente",
+   "reqd": 1
+  },
+  {
+   "fieldname": "fecha_emision",
+   "fieldtype": "Date",
+   "label": "Fecha Emision"
+  },
+  {
+   "fieldname": "fecha_vigencia",
+   "fieldtype": "Date",
+   "label": "Vigente Hasta"
+  },
+  {
+   "fieldname": "moneda",
+   "fieldtype": "Data",
+   "label": "Moneda",
+   "default": "CLP",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "lineas",
+   "fieldtype": "Table",
+   "label": "Lineas",
+   "options": "Cotizacion Linea"
+  },
+  {
+   "fieldname": "subtotal",
+   "fieldtype": "Currency",
+   "label": "Subtotal",
+   "options": "moneda",
+   "read_only": 1
+  },
+  {
+   "fieldname": "descuento",
+   "fieldtype": "Percent",
+   "label": "Descuento %"
+  },
+  {
+   "fieldname": "total",
+   "fieldtype": "Currency",
+   "label": "Total",
+   "options": "moneda",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "estado",
+   "fieldtype": "Select",
+   "default": "Borrador",
+   "in_list_view": 1,
+   "label": "Estado",
+   "options": "Borrador\nEnviada\nAceptada\nRechazada\nVencida"
+  },
+  {
+   "fieldname": "notas",
+   "fieldtype": "Small Text",
+   "label": "Notas / Condiciones"
+  },
+  {
+   "fieldname": "analisis_ia_cotizacion",
+   "fieldtype": "Text",
+   "label": "Analisis IA de la Cotizacion",
+   "read_only": 1
+  }
+ ],
+ "has_webhook": 0,
+ "hide_header": 0,
+ "hide_toolbar": 0,
+ "index": "[{\"fieldname\":\"ficha\"},{\"fieldname\":\"estado\"}]",
+ "istable": 0,
+ "links": [],
+ "modified": "2026-12-25 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Ficha",
+ "name": "Cotizacion",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Admin Comercial",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "print": 1,
+   "read": 1,
+   "role": "Ventas",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_index": "desc",
+ "states": [],
+ "title_field": "ficha"
+}

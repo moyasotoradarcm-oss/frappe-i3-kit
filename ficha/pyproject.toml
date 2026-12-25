@@ -1,0 +1,19 @@
+[project]
+name = "ficha"
+version = "0.0.1"
+description = "Ficha Cliente + analisis IA para Frappe CRM (GeoSolve)"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.30.0",
+    "pypdf>=4.0.0",
+]
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.app]
+type = "module"
+
+[tool.flit.module]
+name = "ficha"

@@ -1,0 +1,74 @@
+# Pinned Frappe CRM stack para la i3.
+# BASE del layout en disco (blueprint): /microsd/frappe
+#   mariadb-data, redis-data, frappe-bench -> volúmenes sobre /microsd/frappe
+#
+# Diferencias con el compose oficial de frappe/crm (develop):
+#   - AÑADE healthcheck + depends_on (el oficial no los tiene).
+#   - PINNEA frappe/bench (el oficial usa :latest).
+#     Antes del primer arranque: `docker manifest inspect ${FRAPE_BENCH_IMAGE}`
+#     para confirmar el digest y fijar la línea `image:` de `frappe` a
+#     `frappe/bench@<sha256:...>` para máxima trazabilidad.
+#   - Sustituye la contraseña root insegura (123) por ${DB_ROOT_PASSWORD} desde .env.
+#
+# Uso:
+#   cp .env.example .env   # y reemplaza cada CHANGE_ME
+#   docker compose up -d
+
+services:
+  mariadb:
+    image: mariadb:10.8
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD requerida en .env}"
+      MYSQL_DATABASE: "${DB_NAME:-crm}"
+      MYSQL_USER: "${DB_USER:-crm}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD requerida en .env}"
+    volumes:
+      # La i3 montará /microsd/frappe como disco persistente; ajusta la ruta local si varía.
+      - "${FRAPE_DATA_DIR:-/microsd/frappe/mariadb-data}:/var/lib/mysql"
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    mem_limit: 1536m
+
+  redis:
+    image: redis:alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - "${FRAPE_DATA_DIR:-/microsd/frappe/redis-data}:/data"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  frappe:
+    # PIN: reemplaza por frappe/bench@<sha256:digest> tras confirmar con
+    # `docker manifest inspect`. La tag de abajo es piso mínimo.
+    image: "${FRAPE_BENCH_IMAGE:-frappe/bench:frappe-16}"
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SITE: "${SITE:-crm.geosolve.local}"
+      DB_HOST: "mariadb"
+      DB_USER: "${DB_USER:-crm}"
+      DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD requerida en .env}"
+      REDIS_CACHE_URL: "redis://redis:6379"
+      REDIS_QUEUE_URL: "redis://redis:6379"
+    ports:
+      # Solo 127.0.0.1: acceso vía Tailscale. Nunca 0.0.0.0 en LAN pública.
+      - "127.0.0.1:8080:80"
+    volumes:
+      - "${FRAPE_DATA_DIR:-/microsd/frappe/frappe-bench}:/home/frappe/frappe-bench"
+    mem_limit: 2048m
+
+# 4 GB RAM de la i3: se reparte ~1.5 GB a MariaDB (innodb_buffer_pool < 1 GB)
+# y ~2 GB a Frappe; el resto para el SO. Ajusta mem_limit si swap persiste.

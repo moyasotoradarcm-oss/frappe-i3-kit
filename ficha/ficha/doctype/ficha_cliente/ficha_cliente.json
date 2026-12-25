@@ -1,0 +1,178 @@
+{
+ "actions": [],
+ "autoname": "Random",
+ "creation": "2026-12-25 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "fields": [
+  {
+   "fieldname": "col_publica",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "nombre_cliente",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Nombre Cliente",
+   "reqd": 1
+  },
+  {
+   "fieldname": "rut",
+   "fieldtype": "Data",
+   "label": "RUT / Identificacion"
+  },
+  {
+   "fieldname": "sector",
+   "fieldtype": "Data",
+   "label": "Sector"
+  },
+  {
+   "fieldname": "tipo",
+   "fieldtype": "Select",
+   "label": "Tipo",
+   "options": "Público\nPrivado\nMixto"
+  },
+  {
+   "fieldname": "contacto",
+   "fieldtype": "Data",
+   "label": "Contacto"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "telefono",
+   "fieldtype": "Data",
+   "label": "Telefono"
+  },
+  {
+   "fieldname": "fuente",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Fuente"
+  },
+  {
+   "fieldname": "vendedor_responsable",
+   "fieldtype": "Link",
+   "label": "Vendedor Responsable",
+   "options": "User"
+  },
+  {
+   "fieldname": "estado",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Estado",
+   "options": "Nuevo\nEn negociación\nCotizando\nCerrado\nPerdido"
+  },
+  {
+   "fieldname": "ultimo_contacto",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Ultimo Contacto"
+  },
+  {
+   "fieldname": "col_privada",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "notas_internas",
+   "fieldtype": "Small Text",
+   "label": "Notas Internas",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "condiciones_comerciales",
+   "fieldtype": "Small Text",
+   "label": "Condiciones Comerciales"
+  },
+  {
+   "fieldname": "riesgos_conocidos",
+   "fieldtype": "Small Text",
+   "label": "Riesgos Conocidos"
+  },
+  {
+   "fieldname": "referencias_internas",
+   "fieldtype": "Small Text",
+   "label": "Referencias Internas"
+  },
+  {
+   "fieldname": "col_ia",
+   "fieldtype": "Section Break",
+   "label": "Analisis IA"
+  },
+  {
+   "fieldname": "analisis_ia",
+   "fieldtype": "Text",
+   "in_display_area": 1,
+   "label": "Analisis IA",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fecha_analisis",
+   "fieldtype": "Datetime",
+   "label": "Fecha Analisis",
+   "read_only": 1
+  },
+  {
+   "fieldname": "version_analisis",
+   "fieldtype": "Int",
+   "label": "Version Analisis",
+   "read_only": 1
+  },
+  {
+   "fieldname": "parametros",
+   "fieldtype": "Table",
+   "label": "Parametros de Analisis",
+   "options": "Parametros Analisis"
+  }
+ ],
+ "has_webhook": 0,
+ "hide_header": 0,
+ "hide_toolbar": 0,
+ "icon": "fa fa-file",
+ "index": "[{\"fieldname\":\"fecha_analisis\"},{\"fieldname\":\"rut\"},{\"fieldname\":\"nombre_cliente\"}]",
+ "istable": 0,
+ "links": [],
+ "modified": "2026-12-25 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Ficha",
+ "name": "Ficha Cliente",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Admin Comercial",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 0,
+   "export": 0,
+   "print": 1,
+   "read": 1,
+   "report": 0,
+   "role": "Ventas",
+   "share": 0,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_index": "modified",
+ "states": [],
+ "title_field": "nombre_cliente",
+ "track_changes": 1
+}
