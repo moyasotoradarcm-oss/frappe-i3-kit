@@ -24,12 +24,27 @@ Conveniones:
 ---
 
 ## Etapa 0 — Gating (read-only, no muta)
-Corre el pre-flight. Solo lee; si algo sale `[FAIL]`, resuelve antes de seguir.
+
+**Flujo recomendado (2 líneas):** clona el kit y corre `bootstrap.sh`. Este crea
+`/microsd/frappe/*`, copia la app `ficha` a `/microsd/frappe/custom/ficha` y, al
+final, ejecuta `check-host.sh` (solo lectura). Idempotente: puede repetirse.
+
+```bash
+git clone https://github.com/moyasotoradarcm-oss/frappe-i3-kit.git frappe-i3
+bash frappe-i3/scripts/bootstrap.sh
+```
+
+**Si ya tienes el kit en disco** (ej. copiado por otro medio) o quieres solo el
+pre-flight sin mutar nada:
 
 ```bash
 cd /ruta/donde/dejaste/frappe-i3
 bash scripts/check-host.sh
 ```
+
+> Solo lectura: `check-host.sh` no crea ni borra nada. `bootstrap.sh` sí muta
+> (crea directorios y copia archivos), pero es idempotente y no toca el `.env`,
+> la base de datos ni los contenedores.
 
 Línea de paso 1 (Anthropic): si salta `[WARN] ANTHROPIC_API_KEY no visible`, no pasa nada —
 se cargará en `frappe.conf` en la Etapa 2 con `bench set-config -g`.
