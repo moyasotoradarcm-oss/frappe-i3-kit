@@ -19,13 +19,16 @@ case "$arch" in
   *)            fail "Arquitectura no soportada: $arch" ;;
 esac
 
-# 2. RAM: 4GB reales. Frappe v15 corre en 4GB; ERPNext completo NO.
-free_gb="$(awk '/MemTotal/{printf "%d", $2/1024/1024}' /proc/meminfo)"
-echo "RAM total: ${free_gb} GB"
-if [ "${free_gb:-0}" -ge 4 ]; then
-  ok "RAM >= 4 GB — viable para Frappe CRM sin ERPNext"
+# 2. RAM. Frappe v15/v16 corre en 4 GB; ERPNext completo NO.
+#    Una "laptop 4 GB" suele reportar ~3.7–3.9 GB de MemTotal (reservado por BIOS),
+#    así que comparamos en MB con umbral 3500 MB y mostramos el valor preciso
+#    (el bug anterior truncaba a entero y marcaba [FAIL] a una máquina de 3.9 GB).
+free_mb="$(awk '/MemTotal/{printf "%d", $2/1024}' /proc/meminfo)"
+echo "RAM total: ${free_mb} MB (~$((free_mb/1024)) GB)"
+if [ "${free_mb:-0}" -ge 3500 ]; then
+  ok "RAM suficiente para Frappe CRM sin ERPNext (>= 3500 MB)"
 else
-  fail "RAM < 4 GB — insuficiente para Frappe"
+  fail "RAM < 3500 MB — insuficiente para Frappe"
 fi
 
 # 3. Disco: solo hay un disco (SSD 128GB). Confirmar >10GB libres y que no se desborde.
