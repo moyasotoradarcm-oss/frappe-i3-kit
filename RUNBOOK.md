@@ -21,6 +21,14 @@ Conveniones:
 └── custom/ficha/     # app custom "ficha" (Ficha Cliente + Cotización + IA)
 ```
 
+> **Convención de volúmenes (importante):** `FRAPE_DATA_DIR` en el `.env` es la
+> **BASE** (`/microsd/frappe`), y cada servicio del compose le pega su subcarpeta
+> (`${FRAPE_DATA_DIR}/mariadb-data`, `.../redis-data`, `.../frappe-bench`). Nunca
+> apuntes los 3 servicios a la misma carpeta: si colapsan sobre la base, los
+> archivos de Frappe se escriben encima de los de MariaDB (incidencia del 26/12).
+> Verificación rápida: `sudo docker inspect $(sudo docker compose ps -q) -f '{{.Name}}: {{range .Mounts}}{{.Source}} => {{.Destination}} {{end}}'`
+> debe mostrar una subcarpeta distinta por contenedor.
+
 ---
 
 ## Etapa 0 — Gating (read-only, no muta)
@@ -92,28 +100,51 @@ curl -sSf http://127.0.0.1:8090 >/dev/null && echo "HTTP 200 — Frappe sirve en
 ---
 
 ## Etapa 2 — Site + apps (dentro del contenedor bench)
-▶ MUTA: crea el site, instala `crm` y `ficha`, migra y fija la clave IA.
+▶ MUTA: inicializa el bench, crea el site, instala `crm` y `ficha`, migra y fija la clave IA.
+
+> En la i3, `mario` NO está en el grupo `docker`: **cada comando `docker` va con `sudo`.**
+> Los secretos se extraen del `.env` local (host) y se pasan al contenedor; no se re-escapan.
 
 Accede al shell bench del contenedor:
 ```bash
-docker compose exec frappe bash
+sudo docker compose exec -it frappe bash
 cd /home/frappe/frappe-bench
 ```
 
-Crea el site (el admin password se fija **una sola vez aquí**):
+Inicializa el bench si aún no lo está (crea `apps/` + `sites/`; sin esto `new-site` no existe):
 ```bash
-bench new-site crm.geosolve.local --db-name crm --admin-password 'CAMBIAR:password_seguro'
+bench init --frappe-branch version-16 --no-procfile .
+```
+
+Crea el site. Primero extrae los secretos del `.env` del host (en i3, antes de entrar al contenedor):
+```bash
+# EN EL HOST (i3), no dentro del contenedor:
+cd ~/frappe-i3
+DBPW=$(grep '^DB_PASSWORD=' .env | cut -d= -f2-)
+ROOTPW=$(grep '^DB_ROOT_PASSWORD=' .env | cut -d= -f2-)
+ADMPW=$(grep '^ADMIN_PASSWORD=' .env | cut -d= -f2-)
+# luego entra al contenedor y ejecuta:
+sudo docker compose exec frappe bash -lc \
+  "cd /home/frappe/frappe-bench && \
+   bench new-site crm.geosolve.local \
+     --force --db-name crm --db-host mariadb --db-port 3306 \
+     --db-user crm --db-password \"$DBPW\" --db-root-password \"$ROOTPW\" \
+     --admin-password \"$ADMPW\""
 ```
 
 Instala la app CRM de Frappe:
 ```bash
-bench get-app crm
+bench get-app crm            # rama version-16 por defecto de get-app
 bench install-app crm
 ```
 
-Instala la app custom `ficha` (apunta al layout del blueprint):
+Instala la app custom `ficha`. El bench está bind-montado al host
+(`/home/frappe/frappe-bench` = `/microsd/frappe/frappe-bench`), así que basta un
+`cp` de host directo a la carpeta `apps/` (no hace falta `docker cp`):
 ```bash
-bench get-app /microsd/frappe/custom/ficha   # si falla: bench install-app ficha tras clonarla en apps/
+# EN EL HOST (i3): la app ficha está en /microsd/frappe/custom/ficha (la copió bootstrap.sh)
+sudo cp -r /microsd/frappe/custom/ficha /microsd/frappe/frappe-bench/apps/ficha
+# dentro del contenedor:
 bench install-app ficha
 ```
 

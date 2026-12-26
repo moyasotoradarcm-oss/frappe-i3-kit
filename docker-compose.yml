@@ -30,7 +30,9 @@ services:
       MYSQL_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD requerida en .env}"
     volumes:
       # La i3 montará /microsd/frappe como disco persistente; ajusta la ruta local si varía.
-      - "${FRAPE_DATA_DIR:-/microsd/frappe/mariadb-data}:/var/lib/mysql"
+      # Subcarpeta por servicio (FRAPE_DATA_DIR es la BASE): evita que mariadb/redis/frappe
+      # colapsen sobre la misma carpeta (ver RUNBOOK, incidencia de volúmenes).
+      - "${FRAPE_DATA_DIR:-/microsd/frappe}/mariadb-data:/var/lib/mysql"
     healthcheck:
       test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
       interval: 10s
@@ -44,7 +46,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
-      - "${FRAPE_DATA_DIR:-/microsd/frappe/redis-data}:/data"
+      - "${FRAPE_DATA_DIR:-/microsd/frappe}/redis-data:/data"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -76,7 +78,7 @@ services:
       # 8090: el puerto 8080 de la i3 lo usa ya el servicio radar-mercado-publico.
       - "127.0.0.1:8090:80"
     volumes:
-      - "${FRAPE_DATA_DIR:-/microsd/frappe/frappe-bench}:/home/frappe/frappe-bench"
+      - "${FRAPE_DATA_DIR:-/microsd/frappe}/frappe-bench:/home/frappe/frappe-bench"
     mem_limit: 2048m
 
 # 4 GB RAM de la i3: se reparte ~1.5 GB a MariaDB (innodb_buffer_pool < 1 GB)
