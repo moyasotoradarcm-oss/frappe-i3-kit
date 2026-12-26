@@ -4,10 +4,15 @@
 #
 # Diferencias con el compose oficial de frappe/crm (develop):
 #   - AÑADE healthcheck + depends_on (el oficial no los tiene).
-#   - PINNEA frappe/bench (el oficial usa :latest).
-#     Antes del primer arranque: `docker manifest inspect ${FRAPE_BENCH_IMAGE}`
+#   - La imagen `frappe/bench:latest` es la BENCH genérica; Frappe v16 se
+#     selecciona con `bench init --frappe-branch version-16` (Etapa 2).
+#     Antes del primer arranque: `docker manifest inspect frappe/bench:latest`
 #     para confirmar el digest y fijar la línea `image:` de `frappe` a
 #     `frappe/bench@<sha256:...>` para máxima trazabilidad.
+#   - `frappe` arranca en keep-alive (`sleep infinity`): es un contenedor
+#     de trabajo para ejecutar `bench ...` vía `docker compose exec`,
+#     igual que el backend del compose oficial. Los workers web/WS se
+#     lanzan en la Etapa 2 con `bench start` o sus equivalentes.
 #   - Sustituye la contraseña root insegura (123) por ${DB_ROOT_PASSWORD} desde .env.
 #
 # Uso:
@@ -48,8 +53,11 @@ services:
 
   frappe:
     # PIN: reemplaza por frappe/bench@<sha256:digest> tras confirmar con
-    # `docker manifest inspect`. La tag de abajo es piso mínimo.
-    image: "${FRAPE_BENCH_IMAGE:-frappe/bench:frappe-16}"
+    # `docker manifest inspect frappe/bench:latest`. La tag de abajo es piso mínimo.
+    image: "${FRAPE_BENCH_IMAGE:-frappe/bench:latest}"
+    # Keep-alive: el contenedor debe quedarse Up para poder entrar con
+    # `docker compose exec frappe ...` (bench init, new-site, etc.).
+    command: ["sleep", "infinity"]
     restart: unless-stopped
     depends_on:
       mariadb:
