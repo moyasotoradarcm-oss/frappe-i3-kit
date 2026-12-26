@@ -73,7 +73,8 @@ services:
       REDIS_QUEUE_URL: "redis://redis:6379"
     ports:
       # Solo 127.0.0.1: acceso vía Tailscale. Nunca 0.0.0.0 en LAN pública.
-      - "127.0.0.1:8080:80"
+      # 8090: el puerto 8080 de la i3 lo usa ya el servicio radar-mercado-publico.
+      - "127.0.0.1:8090:80"
     volumes:
       - "${FRAPE_DATA_DIR:-/microsd/frappe/frappe-bench}:/home/frappe/frappe-bench"
     mem_limit: 2048m

@@ -35,7 +35,7 @@ jamás el admin del site.
       confirma que `MCP Agente` no tiene "System Manager" ni "All".
 - [ ] Endpoint MCP: probar con `frappe-claude-plugin` logueado con `mcp@...`
       ANTES de habilitar Tailscale; registrar qué tools expone.
-- [ ] Tailscale: reenvío solo hacia 127.0.0.1:8080 del contenedor;
+- [ ] Tailscale: reenvío solo hacia 127.0.0.1:8090 del contenedor;
       el puerto NO va en la LAN pública (ver docker-compose.yml).
 
 ## Rotación

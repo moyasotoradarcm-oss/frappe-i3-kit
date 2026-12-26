@@ -71,11 +71,13 @@ La contraseña de admin **no** va en `.env`: se fija una sola vez en `bench new-
 
 Pin de la imagen del bench (el blueprint pide fijar digest, no `:latest`):
 ```bash
-docker manifest inspect frappe/bench:frappe-16
+docker manifest inspect frappe/bench:latest
 # 1) copia el sha256 del digest y fija en .env:  FRAPE_BENCH_IMAGE=frappe/bench@sha256:<...>
 ```
+Nota: Frappe v16 NO se elige por la tag de la imagen (no existe `frappe-16`),
+sino con `bench init --frappe-branch version-16` en la Etapa 2.
 
-Levanta el stack (healthchecks + depends_on service_healthy; puertos solo en 127.0.0.1:8080):
+Levanta el stack (healthchecks + depends_on service_healthy; puertos solo en 127.0.0.1:8090):
 ```bash
 cd /ruta/donde/dejaste/frappe-i3
 docker compose up -d
@@ -84,7 +86,7 @@ docker compose logs -f frappe   # espera a que bench arranque (primera vez compi
 ```
 Verificación rápida del sitio web (solo localhost, acceso real por Tailscale):
 ```bash
-curl -sSf http://127.0.0.1:8080 >/dev/null && echo "HTTP 200 — Frappe sirve en 127.0.0.1:8080"
+curl -sSf http://127.0.0.1:8090 >/dev/null && echo "HTTP 200 — Frappe sirve en 127.0.0.1:8090"
 ```
 
 ---
@@ -138,7 +140,7 @@ exit
 ## Etapa 3 — Desk (web, por Tailscale)
 ▶ MUTA: roles, cliente script y usuario MCP. Se hace en la UI, no por terminal.
 
-Accede vía Tailscale: `http://127.0.0.1:8080` (túnel) o la IP de Tailscale de la i3.
+Accede vía Tailscale: `http://127.0.0.1:8090` (túnel) o la IP de Tailscale de la i3.
 
 ```
 1) Roles: Datos > Role > crea "Ventas" y "Admin Comercial"
@@ -205,7 +207,7 @@ Rotación trimestral del usuario MCP (según mcp-user.md):
 ## Checklist final antes de dar por desplegado
 ```
 [x] Etapa 0: check-host.sh sin [FAIL]
-[x] Etapa 1: 3 contenedores healthy; HTTP 200 en 127.0.0.1:8080; digest fijado en .env
+[x] Etapa 1: 3 contenedores healthy; digest fijado en .env
 [x] Etapa 2: bench list-apps muestra crm y ficha; migrate sin errores
 [x] Etapa 2: set-config -g anthropic_api_key aplicada
 [x] Etapa 3: roles Ventas + Admin Comercial; client script activo; mcp-user checklist OK
