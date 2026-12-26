@@ -143,13 +143,15 @@ cd ~/frappe-i3
 DBPW=$(grep '^DB_PASSWORD=' .env | cut -d= -f2-)
 ROOTPW=$(grep '^DB_ROOT_PASSWORD=' .env | cut -d= -f2-)
 ADMPW=$(grep '^ADMIN_PASSWORD=' .env | cut -d= -f2-)
-# luego entra al contenedor y ejecuta:
+# luego ejecuta desde el host: $DBPW/$ROOTPW/$ADMPW se expanden en el shell
+# del host ANTES de entrar al contenedor. NO escapes el $ (el contenedor no
+# tiene esas variables). --db-root-username root evita que pregunte nada.
 sudo docker compose exec frappe bash -lc \
   "cd /home/frappe/frappe-bench && \
    bench new-site crm.geosolve.local \
      --db-name crm --db-host mariadb --db-port 3306 \
-     --db-user crm --db-password \"$DBPW\" --db-root-password \"$ROOTPW\" \
-     --admin-password \"$ADMPW\""
+     --db-root-username root --db-user crm --db-password \"$DBPW\" \
+     --db-root-password \"$ROOTPW\" --admin-password \"$ADMPW\""
 ```
 
 Instala la app CRM de Frappe:
