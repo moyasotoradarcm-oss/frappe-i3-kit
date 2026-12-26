@@ -146,12 +146,16 @@ ADMPW=$(grep '^ADMIN_PASSWORD=' .env | cut -d= -f2-)
 # luego ejecuta desde el host: $DBPW/$ROOTPW/$ADMPW se expanden en el shell
 # del host ANTES de entrar al contenedor. NO escapes el $ (el contenedor no
 # tiene esas variables). --db-root-username root evita que pregunte nada.
+# IMPORTANTE en la i3: la imagen de MariaDB pre-crea la BD `crm` (MYSQL_DATABASE),
+# así que la PRIMERA vez sale "Database crm already exists ... pass --force".
+# Añade --force al final del comando de new-site para que tire la BD vacía,
+# la recree e instale el esquema de Frappe.
 sudo docker compose exec frappe bash -lc \
   "cd /home/frappe/frappe-bench && \
    bench new-site crm.geosolve.local \
      --db-name crm --db-host mariadb --db-port 3306 \
      --db-root-username root --db-user crm --db-password \"$DBPW\" \
-     --db-root-password \"$ROOTPW\" --admin-password \"$ADMPW\""
+     --db-root-password \"$ROOTPW\" --admin-password \"$ADMPW\" --force"
 ```
 
 Instala la app CRM de Frappe:
