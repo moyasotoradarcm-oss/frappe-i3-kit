@@ -111,12 +111,32 @@ sudo docker compose exec -it frappe bash
 cd /home/frappe/frappe-bench
 ```
 
-Inicializa el bench si aún no lo está (crea `apps/` + `sites/`; sin esto `new-site` no existe):
+Inicializa el bench si aún no lo está (crea `apps/` + `sites/`; sin esto `new-site` no existe).
+Dos flags son obligatorios en el contenedor de i3:
+- `--ignore-exist` → el dir de bind-mount `/microsd/frappe/frappe-bench` pre-existe en el host.
+- `--skip-redis-config-generation` → el contenedor `frappe/bench:latest` **no trae el binario `redis-server`**,
+  así que la generación por defecto de `redis_config` crashea (exit 127) y desciende al rollback.
 ```bash
-bench init --frappe-branch version-16 --no-procfile .
+bench init --frappe-branch version-16 --no-procfile --ignore-exist --skip-redis-config-generation .
 ```
 
-Crea el site. Primero extrae los secretos del `.env` del host (en i3, antes de entrar al contenedor):
+Al saltar la generación de redis, `bench init` deja en `sites/common_site_config.json` los defaults de
+localhost (`redis://127.0.0.1:13000` / `:11000`), que **no son alcanzables dentro del contenedor**
+(`127.0.0.1` ahí es el contenedor, no el servicio `redis`). `new-site` fallaría. Antes de crear el
+site, reescribe las 3 keys (`redis_cache`, `redis_queue`, `redis_socketio`) a `redis://redis:6379`
+(nombre del servicio del compose + puerto 6379):
+```bash
+sed -i -e 's#redis://127.0.0.1:13000#redis://redis:6379#g' \
+       -e 's#redis://127.0.0.1:11000#redis://redis:6379#g' \
+       sites/common_site_config.json
+grep -n 'redis_' sites/common_site_config.json   # las 3 líneas deben decir redis://redis:6379
+```
+
+Crea el site. En este bench el comando es **`new-site`** (`create-site` no existe; el `new-site --help`
+confirma los flags `--db-name`, `--db-host`, `--db-port`, `--db-user`, `--db-password`,
+`--db-root-password` y `--admin-password`). Acepta `--force` (fuerza restaurar si el site/DB ya
+existe), pero en la creación inicial **no** lo pongas. Extrae los secretos del `.env` del host
+(en i3, antes de entrar al contenedor):
 ```bash
 # EN EL HOST (i3), no dentro del contenedor:
 cd ~/frappe-i3
@@ -127,7 +147,7 @@ ADMPW=$(grep '^ADMIN_PASSWORD=' .env | cut -d= -f2-)
 sudo docker compose exec frappe bash -lc \
   "cd /home/frappe/frappe-bench && \
    bench new-site crm.geosolve.local \
-     --force --db-name crm --db-host mariadb --db-port 3306 \
+     --db-name crm --db-host mariadb --db-port 3306 \
      --db-user crm --db-password \"$DBPW\" --db-root-password \"$ROOTPW\" \
      --admin-password \"$ADMPW\""
 ```
@@ -165,6 +185,25 @@ Sales del contenedor:
 ```bash
 exit
 ```
+
+---
+
+## Reconexión a la i3 (WiFi, IP inestable)
+
+La i3 va por **WiFi**, por lo que su IP puede cambiar. Dos formas de entrar desde el Mac:
+```bash
+ssh mario@192.168.100.25     # IP directa (puede dejar de responder si cambió)
+ssh mario@debianMM.local     # mDNS (confiable; hostname = debianMM). Preferir este.
+```
+Si `debianMM.local` no resuelve, `ping -c1 debianMM.local` o abre el navegador en
+`http://debianMM.local:8090`. Para que el mDNS resuelva en el Mac puede hacer falta
+`sudo avahi-daemon start` (paquete `avahi`), o `brew install avahi && brew services start avahi`.
+
+La i3 va con la tapa cerrada y **en suspensión bloqueada** (targets de sueño enmascarados):
+`sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target`.
+Verifica: `systemctl is-enabled sleep.target` → `masked`. Si la i3 "se va", casi siempre es
+el enmascarado; revívalo antes de pensar que el stack cayó.
+Fija el IP con una reserva DHCP en el router (o IP estática) para no perseguir el cambio.
 
 ---
 
