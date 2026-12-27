@@ -269,6 +269,21 @@ Verifica el log de respaldo: `tail -n 40 frappe-i3/scripts/backup.log` (lo crea 
 
 ## Operación y rollback
 
+Arrancar el web server (gunicorn):
+- El contenedor `frappe` corre en modo `sleep infinity`; el web NO se levanta solo.
+- Tras `docker compose restart frappe` o reinicio de la i3, hay que volver a arrancarlo:
+```bash
+# 1) Matar gunicorn a medias (si hay; || true evita error si no)
+sudo docker compose exec frappe bash -lc "pkill -f 'gunicorn.*frappe' || true"
+# 2) Levantar el web (1 worker; 4 GB RAM en la i3). Log en gunicorn-web.log.
+sudo docker compose exec -d frappe bash -lc "cd /home/frappe/frappe-bench && exec env/bin/gunicorn -b 0.0.0.0:80 -w 1 -t 120 frappe.app:application > /home/frappe/frappe-bench/gunicorn-web.log 2>&1"
+# 3) Verificar (espera ~25 s; primera vez compila)
+sleep 25 && curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://127.0.0.1:8090
+# Esperado: HTTP 200
+# Si NO es 200: sudo docker compose exec frappe tail -n 40 /home/frappe/frappe-bench/gunicorn-web.log
+```
+> Módulo WSGI correcto: `frappe.app:application` (punto, NO `frappe_app`). El botón "Analizar con IA" corre por este web server.
+
 Reiniciar solo el stack:
 ```bash
 cd /ruta/donde/dejaste/frappe-i3
