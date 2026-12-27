@@ -59,9 +59,13 @@ else warn "Tailscale no instalado (acceso web al CRM + MCP)"; fi
 # 6. Cron
 if crontab -l 2>/dev/null | grep -q .; then ok "crontab del usuario presente"; else warn "sin crontab todavía (la crea install-cron.sh)"; fi
 
-# 7. Anthropic key (gating 3)
-if [ -n "${ANTHROPIC_API_KEY:-}" ]; then ok "ANTHROPIC_API_KEY en entorno"
-else warn "ANTHROPIC_API_KEY no visible — se cargará en frappe.conf (ver RUNBOOK)"; fi
+# 7. LLM key (interfaz OpenAI-compatible; por defecto Gemini, gratis — ver RUNBOOK)
+#    La clave vive en frappe.conf, no en el entorno: se fija en Etapa 2 con
+#    bench set-config -g llm_api_key. Aquí solo avisamos si aún no está.
+llm_key="$(sudo docker compose exec -f docker-compose.yml frappe bash -lc \
+  "cd /home/frappe/frappe-bench && grep -q '^llm_api_key' sites/common_site_config.json 2>/dev/null" 2>/dev/null && echo 1 || true)"
+if [ -n "$llm_key" ]; then ok "llm_api_key presente en common_site_config.json"
+else warn "llm_api_key no visible — se cargará en frappe.conf (ver RUNBOOK)"; fi
 
 echo
 echo "=== Gating resuelto: 1,2,3 => pasar a Code. 4 (Meta), 5 (Twilio) => Paso 5, pueden llegar después ==="

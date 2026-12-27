@@ -1,9 +1,16 @@
 """Analisis IA de una Ficha Cliente.
 
-Llama a la API de Anthropic con la ficha + sus archivos adjuntos y guarda
-el resultado en `analisis_ia` (texto) + historial versionado en
-"Historial Analisis". La clave se lee de `frappe.conf.anthropic_api_key`
-(configurada con `bench set-config -g`), nunca esta en el codigo.
+Hace una llamada a un proveedor LLM con la ficha + sus archivos adjuntos y
+guarda el resultado en `analisis_ia` (texto) + historial versionado en
+"Historial Analisis".
+
+Proveedor multi-idioma (interfaz OpenAI-compatible): Gemini, DeepSeek,
+Qwen/Alibaba, Groq, OpenRouter u OpenAI. La clave y el endpoint se leen de
+`frappe.conf` (configurados con `bench set-config -g`), nunca estan en el
+codigo. Tres claves de config:
+  llm_api_key   -> tu clave del proveedor (ej. clave de Google AI Studio)
+  llm_base_url  -> endpoint OpenAI-compatible (vacio = OpenAI por defecto)
+  llm_model     -> nombre del modelo (ej. gemini-2.0-flash)
 """
 
 import frappe
@@ -24,15 +31,40 @@ SYSTEM_PROMPT = (
 )
 
 
-def _anthropic_client():
-    api_key = frappe.conf.get("anthropic_api_key")
+def _llm_config():
+    """Lee las 3 claves de config. Devuelve (api_key, base_url, model)."""
+    api_key = frappe.conf.get("llm_api_key")
     if not api_key:
         frappe.throw(
-            _("Falta configurar anthropic_api_key. Corre: bench set-config -g anthropic_api_key <clave>")
+            _(
+                "Falta configurar llm_api_key. Corre en el i3: "
+                "bench set-config -g llm_api_key <clave>"
+            )
         )
-    import anthropic
+    base_url = frappe.conf.get("llm_base_url") or None
+    model = frappe.conf.get("llm_model") or "gemini-2.0-flash"
+    return api_key, base_url, model
 
-    return anthropic.Anthropic(api_key=api_key)
+
+def _llm_complete(system_prompt: str, user_prompt: str, model: str):
+    """Hace la llamada LLM por la interfaz OpenAI-compatible y devuelve (texto, usage)."""
+    import openai
+
+    client = openai.OpenAI(
+        api_key=frappe.conf.get("llm_api_key"),
+        base_url=(frappe.conf.get("llm_base_url") or None),
+    )
+    resp = client.chat.completions.create(
+        model=model,
+        max_tokens=4096,
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+    )
+    text = (resp.choices[0].message.content or "").strip()
+    usage = getattr(resp, "usage", None)
+    return text, usage
 
 
 def _extract_text_from_file(file_doc):
@@ -133,20 +165,12 @@ def analizar(ficha_id: str) -> str:
             _("Agrega al menos un parametro de analisis, un adjunto o notas internas antes de analizar.")
         )
 
-    model = frappe.conf.get("anthropic_model") or "claude-haiku-4-5"
-    client = _anthropic_client()
+    api_key, base_url, model = _llm_config()
     prompt = build_prompt(ficha, active_params, attachments_text)
 
-    resp = client.messages.create(
-        model=model,
-        max_tokens=4096,
-        system=SYSTEM_PROMPT,
-        messages=[{"role": "user", "content": prompt}],
-    )
-
-    analysis = "".join(
-        block.text for block in resp.content if getattr(block, "type", "") == "text"
-    ).strip()
+    analysis, usage = _llm_complete(SYSTEM_PROMPT, prompt, model)
+    if not analysis:
+        frappe.throw(_("El proveedor de IA no devolvio analisis. Revisa llm_api_key / llm_model."))
 
     version = int(ficha.get("version_analisis") or 0) + 1
 
@@ -170,8 +194,7 @@ def analizar(ficha_id: str) -> str:
     ficha.save(ignore_permissions=True)
     frappe.db.commit()
 
-    usage = getattr(resp, "usage", None)
     return (
         f"Analisis v{version} guardado "
-        f"(modelo {model}, output {getattr(usage, 'output_tokens', '?')} tokens)."
+        f"(modelo {model}, output {getattr(usage, 'completion_tokens', '?')} tokens)."
     )

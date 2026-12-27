@@ -6,7 +6,7 @@ El layout en disco sigue el blueprint: todo persistente vive en `/microsd/frappe
 Conveniones:
 - Los bloques `bash` se pegan tal cual en la i3.
 - `CAMBIAR` = valor que debes sustituir. Ningún secreto va en este archivo:
-  las contraseñas viven en `.env` y la clave Anthropic en `frappe.conf` (nunca en `.env`).
+  las contraseñas viven en `.env` y la clave de IA en `frappe.conf` (nunca en `.env`).
 - Gating del blueprint: **cada paso que muta confirma antes** (marcado `▶ MUTA`).
   Si algo se desvía del blueprint, detente y pregunta antes de improvisar.
 - Todo corre como el usuario que levanta Docker (en el blueprint, el usuario del i3, no root).
@@ -54,8 +54,8 @@ bash scripts/check-host.sh
 > (crea directorios y copia archivos), pero es idempotente y no toca el `.env`,
 > la base de datos ni los contenedores.
 
-Línea de paso 1 (Anthropic): si salta `[WARN] ANTHROPIC_API_KEY no visible`, no pasa nada —
-se cargará en `frappe.conf` en la Etapa 2 con `bench set-config -g`.
+Línea de paso 7 (clave de IA): si salta `[WARN] llm_api_key no visible`, no pasa nada —
+se cargará en `frappe.conf` en la Etapa 2 con `bench set-config -g` (ver sección "Clave de IA").
 
 ---
 
@@ -180,12 +180,25 @@ bench migrate
 bench list-apps                 # debe listar: frappe, crm, ficha
 ```
 
-Clave de IA → `frappe.conf` (NO en `.env`):
+Clave de IA → `frappe.conf` (NO en `.env`). La app usa la interfaz
+**OpenAI-compatible**, así que sirve con Gemini (gratis), DeepSeek, Qwen, Groq u OpenAI.
+
+Configuración Gemini (gratis, sin tarjeta):
 ```bash
-bench set-config -g anthropic_api_key 'sk-ant-...'
-# opcional, cambia el modelo por defecto (claude-haiku-4-5):
-# bench set-config -g anthropic_model claude-haiku-4-5
+# clave: crea una gratis en https://aistudio.google.com (Google AI Studio) → Get API key
+bench set-config -g llm_api_key '<tu-clave-gemini>'
+bench set-config -g llm_base_url 'https://generativelanguage.googleapis.com/v1beta/openai/'
+bench set-config -g llm_model 'gemini-2.0-flash'
 ```
+
+Para otro proveedor (ej. DeepSeek), cambia solo `llm_base_url` y `llm_model`:
+```bash
+# bench set-config -g llm_api_key '<clave-deepseek>'
+# bench set-config -g llm_base_url 'https://api.deepseek.com'
+# bench set-config -g llm_model 'deepseek-chat'
+```
+
+> `llm_model` es opcional: si no lo pones, la app usa `gemini-2.0-flash` por defecto.
 
 Sales del contenedor:
 ```bash
@@ -285,7 +298,7 @@ Rotación trimestral del usuario MCP (según mcp-user.md):
 [x] Etapa 0: check-host.sh sin [FAIL]
 [x] Etapa 1: 3 contenedores healthy; digest fijado en .env
 [x] Etapa 2: bench list-apps muestra crm y ficha; migrate sin errores
-[x] Etapa 2: set-config -g anthropic_api_key aplicada
+[x] Etapa 2: set-config -g llm_api_key / llm_base_url / llm_model aplicadas
 [x] Etapa 3: roles Ventas + Admin Comercial; client script activo; mcp-user checklist OK
 [x] Etapa 3: botón "Analizar con IA" genera alert verde
 [x] Etapa 4: cron instalado; backup.sh manual genera archivo en /microsd/frappe/backups/
