@@ -275,12 +275,14 @@ Arrancar el web server (gunicorn):
 ```bash
 # 1) Matar gunicorn a medias (si hay; || true evita error si no)
 sudo docker compose exec frappe bash -lc "pkill -f 'gunicorn.*frappe' || true"
-# 2) Levantar el web (1 worker; 4 GB RAM en la i3). Log en gunicorn-web.log.
+# 2) Que la raíz (/) sirva al sitio (sin esto, / da 404; el sitio vive en /crm-axionlab)
+sudo docker compose exec frappe bash -lc "cd /home/frappe/frappe-bench && bench set-config -g default_site crm-axionlab"
+# 3) Levantar el web (1 worker; 4 GB RAM en la i3). Log en gunicorn-web.log.
 sudo docker compose exec -d frappe bash -lc "cd /home/frappe/frappe-bench && exec env/bin/gunicorn -b 0.0.0.0:80 -w 1 -t 120 frappe.app:application > /home/frappe/frappe-bench/gunicorn-web.log 2>&1"
-# 3) Verificar (espera ~25 s; primera vez compila)
-sleep 25 && curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://127.0.0.1:8090
-# Esperado: HTTP 200
-# Si NO es 200: sudo docker compose exec frappe tail -n 40 /home/frappe/frappe-bench/gunicorn-web.log
+# 4) Verificar (espera ~25 s; primera vez compila)
+sleep 25 && curl -s -o /dev/null -w 'HTTP %{http_code} (raiz)\n' http://127.0.0.1:8090 && curl -s -o /dev/null -w 'HTTP %{http_code} (sitio directo)\n' http://127.0.0.1:8090/crm-axionlab
+# Esperado: HTTP 200 (o 302) en ambas
+# Si NO: sudo docker compose exec frappe tail -n 40 /home/frappe/frappe-bench/gunicorn-web.log
 ```
 > Módulo WSGI correcto: `frappe.app:application` (punto, NO `frappe_app`). El botón "Analizar con IA" corre por este web server.
 
