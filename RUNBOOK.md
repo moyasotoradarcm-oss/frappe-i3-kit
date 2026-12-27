@@ -188,7 +188,7 @@ Configuración Gemini (gratis, sin tarjeta):
 # clave: crea una gratis en https://aistudio.google.com (Google AI Studio) → Get API key
 bench set-config -g llm_api_key '<tu-clave-gemini>'
 bench set-config -g llm_base_url 'https://generativelanguage.googleapis.com/v1beta/openai/'
-bench set-config -g llm_model 'gemini-2.0-flash'
+bench set-config -g llm_model 'gemini-3.5-flash-lite'
 ```
 
 Para otro proveedor (ej. DeepSeek), cambia solo `llm_base_url` y `llm_model`:
@@ -198,7 +198,7 @@ Para otro proveedor (ej. DeepSeek), cambia solo `llm_base_url` y `llm_model`:
 # bench set-config -g llm_model 'deepseek-chat'
 ```
 
-> `llm_model` es opcional: si no lo pones, la app usa `gemini-2.0-flash` por defecto.
+> `llm_model` es opcional: si no lo pones, la app usa `gemini-3.5-flash-lite` por defecto.
 
 Sales del contenedor:
 ```bash

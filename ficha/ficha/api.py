@@ -10,7 +10,7 @@ Qwen/Alibaba, Groq, OpenRouter u OpenAI. La clave y el endpoint se leen de
 codigo. Tres claves de config:
   llm_api_key   -> tu clave del proveedor (ej. clave de Google AI Studio)
   llm_base_url  -> endpoint OpenAI-compatible (vacio = OpenAI por defecto)
-  llm_model     -> nombre del modelo (ej. gemini-2.0-flash)
+  llm_model     -> nombre del modelo (ej. gemini-3.5-flash-lite)
 """
 
 import frappe
@@ -42,7 +42,7 @@ def _llm_config():
             )
         )
     base_url = frappe.conf.get("llm_base_url") or None
-    model = frappe.conf.get("llm_model") or "gemini-2.0-flash"
+    model = frappe.conf.get("llm_model") or "gemini-3.5-flash-lite"
     return api_key, base_url, model
 
 
